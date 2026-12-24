@@ -4,14 +4,13 @@
 
 // ---------- DATOS QUE SE EDITAN POR CLIENTE ----------
 const CONFIG = {
-    fechaEvento: '2026-12-20T18:00:00',          // fecha y hora de la fiesta (cuenta regresiva)
-    fechaFin:    '2026-12-21T02:00:00',          // para "Agendar" en el calendario
+    fechaEvento: document.body.dataset.ivFecha,  // fecha y hora de la fiesta: se cambia en <body data-iv-fecha>
+    fechaFin:    '2027-12-20T02:00:00-04:00',          // para "Agendar" en el calendario
     titulo:      'XV Años de Yerianny',
     lugar:       'Barceló Santo Domingo, Av. Máximo Gómez #53, esq. Av. 27 de Febrero, Santo Domingo',
     mapa:        'https://www.google.com/maps/search/?api=1&query=Barcel%C3%B3%20Santo%20Domingo',
     fotos:       'https://photos.app.goo.gl/p9PGQHWrvLG1Bpj28',
     regalos:     'https://cuentapro11.github.io/numero-cuenta-ejemplo/',
-    confirmar:   'https://docs.google.com/forms/d/e/1FAIpQLSdIYoM33yAkMmS4DZCRVmO9_IE0gZT4eEw8cV0r2PgWlYE0Ag/viewform?usp=header',
     autoGaleria: 3500                            // ms entre fotos (0 = sin avance automático)
 };
 
@@ -34,28 +33,15 @@ document.addEventListener('DOMContentLoaded', () => {
     updateMusicIcon();
 });
 
-// ---------- Pase de invitado por enlace ----------
-// Ejemplo: index.html?n=Familia%20Pérez&p=2   (n = nombre, p = cantidad de pases)
-// Sin parámetros, la tarjeta del pase se oculta.
+// ---------- Pase de invitado ----------
+// El nombre lo pone el panel de Invitavale (?i=CODIGO). Aquí solo se completa el "Admite N personas".
 function setupGuest() {
-    const q = new URLSearchParams(location.search);
-    const name = q.get('n') || q.get('invitado');
-    const seats = parseInt(q.get('p') || q.get('pases'), 10);
-    const pase = document.getElementById('pase');
-    if (!name && document.documentElement.dataset.demo) return;   // vista previa: muestra el ejemplo
-    if (!name) {
-        pase.style.display = 'none';
-        if (pase.nextElementSibling) pase.nextElementSibling.style.background = '#FFF9F2';
-        return;
-    }
-    document.getElementById('guestName').textContent = name;
-    if (seats > 0) {
-        document.getElementById('guestSeats').textContent = seats;
-        document.getElementById('guestSeatsTxt').textContent = seats === 1 ? 'persona' : 'personas';
-    } else {
-        document.getElementById('guestStub').style.display = 'none';
-        document.querySelector('#pase .pass').style.gridTemplateColumns = '1fr';
-    }
+    document.addEventListener('invitavale:listo', e => {
+        if (!e.detail) return;
+        const n = e.detail.lugares;
+        document.getElementById('guestSeats').textContent = n;
+        document.getElementById('guestSeatsTxt').textContent = n === 1 ? 'persona' : 'personas';
+    });
 }
 
 // ---------- Intro: video de la puerta ----------
@@ -428,7 +414,7 @@ function setupScrollReveal() {
 // ---------- Botones ----------
 // Los enlaces se llenan desde CONFIG (son <a href>, funcionan en todos los teléfonos)
 function setupLinks() {
-    const urls = { mapa: CONFIG.mapa, fotos: CONFIG.fotos, regalos: CONFIG.regalos, confirmar: CONFIG.confirmar, calendario: calendarUrl() };
+    const urls = { mapa: CONFIG.mapa, fotos: CONFIG.fotos, regalos: CONFIG.regalos, calendario: calendarUrl() };
     document.querySelectorAll('[data-link]').forEach(a => { a.href = urls[a.dataset.link] || '#'; });
 }
 function calendarUrl() {
@@ -441,7 +427,6 @@ function calendarUrl() {
 function openLocation(e) { if (e) e.preventDefault(); window.open(CONFIG.mapa, '_blank'); }
 function sharePhotos() { window.open(CONFIG.fotos, '_blank'); }
 function showGifts() { window.open(CONFIG.regalos, '_blank'); }
-function confirmAttendance() { window.open(CONFIG.confirmar, '_blank'); }
 
 function addToCalendar(e) {
     if (e) e.preventDefault();

@@ -374,3 +374,10 @@ html.intro-done .hero-text>:nth-child(4){animation-delay:1s}
   [class*="anim-"],.cal .g .on::before{animation:none!important}
   .tl-fill{display:none}
 }
+
+/* ===== Confirmación y pase (panel de Invitavale) ===== */
+.pase[hidden]{display:none}
+.pase[hidden]+.edge{background:#FFF9F2!important}
+#iv-confirmar{--iv-acento:#A95F73;--iv-sobre:#FFF6F2;--iv-suave:#7A4A58;--iv-borde:rgba(210,168,106,.75);--iv-fondo:#FFFCFA;--iv-titulo:var(--serif);margin-top:18px;font-size:17px;font-weight:500;line-height:1.45;color:var(--tinta)}
+#iv-confirmar .iv-h{font-weight:600;font-size:1.55em}
+#iv-confirmar .iv-btn:not(.iv-alt){background:linear-gradient(180deg,#c47b8f,#9a5267);border-color:transparent;box-shadow:0 6px 16px rgba(169,95,115,.35),inset 0 1px 0 rgba(255,255,255,.3)}
