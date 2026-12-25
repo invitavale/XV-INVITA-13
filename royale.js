@@ -44,106 +44,42 @@ function setupGuest() {
     });
 }
 
-// ---------- Intro: video de la puerta ----------
-// El toque del invitado arranca el video (con su sonido) y la música en el
-// mismo gesto, que es lo que exigen iPhone y Android. En el segundo 3 se
-// apaga el sonido del video y queda solo la música.
-const VIDEO_SONIDO_HASTA = 3;
-
+// ---------- Entrada: sobre rosado (sobre.js) ----------
+// El toque que abre el sobre arranca la música en el mismo gesto, que es lo
+// que exigen iPhone y Android. La portada entra cuando se levanta la solapa.
 function initializeIntro() {
     const intro = document.getElementById('introVideo');
-    const video = document.getElementById('doorVideo');
     const audio = document.getElementById('bgMusic');
     const root = document.documentElement;
-    if (!intro || !video) { root.classList.remove('intro-lock'); return; }
+    if (!intro) { root.classList.remove('intro-lock', 'sobre-activa'); return; }
 
-    let started = false, finished = false;
-
-    const finish = () => {
-        if (finished) return;
-        finished = true;
-        window.scrollTo(0, 0);
-        intro.classList.add('is-leaving');
-        root.classList.remove('intro-lock');
-        root.classList.add('intro-done');
-        setTimeout(() => intro.remove(), 2000);
-        subirMusica(audio);
-    };
-
-    const start = () => {
-        if (started) return;
-        started = true;
-        intro.classList.add('is-playing');
+    intro.addEventListener('sobre:abre', () => {
         document.getElementById('musicPlayer').style.display = 'block';
-
-        if (audio) {
-            try { audio.currentTime = 0; } catch (e) {}
-            audio.muted = false;
-            try { audio.volume = 0.55; } catch (e) {}
-            const pa = audio.play();
-            if (pa && pa.catch) pa.catch(() => {});
-        }
-
-        video.muted = false;
-        try { video.volume = 1; } catch (e) {}
-        let silenciado = false;
-        const silenciar = () => {
-            if (silenciado) return;
-            silenciado = true;
-            apagarSonido(video);
-            subirMusica(audio);
-        };
-        video.addEventListener('timeupdate', function onT() {
-            if (video.currentTime >= VIDEO_SONIDO_HASTA) {
-                video.removeEventListener('timeupdate', onT);
-                silenciar();
-            }
-        });
-        setTimeout(silenciar, (VIDEO_SONIDO_HASTA + 1) * 1000);
-
-        const pv = video.play();
-        if (pv && pv.catch) {
-            pv.catch(() => {
-                video.muted = true;
-                video.play().catch(() => finish());
-            });
-        }
-        video.addEventListener('timeupdate', function nearEnd() {
-            if (isFinite(video.duration) && video.currentTime >= video.duration - 0.6) {
-                video.removeEventListener('timeupdate', nearEnd);
-                finish();
-            }
-        });
-        video.addEventListener('ended', finish);
-        const dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 8;
-        setTimeout(finish, (dur + 2.5) * 1000);
+        if (!audio) return;
+        try { audio.currentTime = 0; audio.volume = 0.55; } catch (e) {}
+        audio.muted = false;
+        audio.play().catch(() => {});
 
         // Si el teléfono no dejó sonar la música, el próximo toque la arranca
         const retry = () => {
-            if (!audio || !audio.paused || userPausedMusic) {
+            if (!audio.paused || userPausedMusic) {
                 ['click', 'touchend'].forEach(ev => document.removeEventListener(ev, retry, true));
                 return;
             }
             audio.play().catch(() => {});
         };
         setTimeout(() => ['click', 'touchend'].forEach(ev => document.addEventListener(ev, retry, true)), 600);
-    };
-
-    intro.addEventListener('click', start);
-    intro.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); }
     });
-    video.addEventListener('error', () => { if (started) finish(); });
-}
-
-function apagarSonido(video) {
-    if (!video || video.muted) return;
-    let v = video.volume;
-    const fade = setInterval(() => {
-        v = Math.max(0, v - 0.1);
-        try { video.volume = v; } catch (e) {}
-        if (v <= 0) { clearInterval(fade); video.muted = true; }
-    }, 40);
+    intro.addEventListener('sobre:portada', () => {
+        window.scrollTo(0, 0);
+        root.classList.remove('intro-lock');
+        root.classList.add('intro-done');
+        subirMusica(audio);
+    });
+    intro.addEventListener('sobre:fin', () => {
+        intro.remove();
+        root.classList.remove('sobre-activa');
+    });
 }
 
 function subirMusica(audio) {
